@@ -1,11 +1,15 @@
 import pygame
 
-
 # Default setup for Pygame
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 running = True
+
+# Variables to hold positions for the planets
+sun_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+
+planet_pos = sun_pos + pygame.Vector2(200, 0)
 
 
 while running:
@@ -17,6 +21,12 @@ while running:
 
     # background colour
     screen.fill("black")
+
+    # drawing the sun
+    pygame.draw.circle(screen, "orange", sun_pos, 60)
+
+    # drawing the planet
+    pygame.draw.circle(screen, "green", planet_pos, 30)
 
     # calling flip() to display changes on screen
     pygame.display.flip()
