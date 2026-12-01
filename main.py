@@ -14,6 +14,8 @@ planet_pos = sun_pos + pygame.Vector2(200, 0)
 # Assigning the planet a velocity 
 planet_vel = pygame.Vector2(0, -150)
 
+# GM constant in acceleration formula (can change later)
+GM = 4000000
 
 while running:
     # Polling for events
@@ -25,18 +27,32 @@ while running:
     # Getting time since last frame in seconds
     dt = clock.tick(60) / 1000
 
+    # Vector variable that points from the planet to the sun every frame
+    direction_to_sun = sun_pos - planet_pos
+
+    # Distance (r) which is the length of that vector
+    distance = direction_to_sun.length()
+
+    # The same vector at length 1 that only gives direction, no regards to strength
+    unit_direction = direction_to_sun.normalize()
+
+    # a = GM / r**2 
+    acceleration = unit_direction * (GM / (distance ** 2))
+
+    # Updating velocity to add acceleration
+    planet_vel += acceleration * dt
+        
+    # giving planet velocity
+    planet_pos += planet_vel * dt
+
     # background colour
     screen.fill("black")
 
     # drawing the sun
     pygame.draw.circle(screen, "orange", sun_pos, 60)
 
-    # giving planet velocity
-    planet_pos += planet_vel * dt
-
     # drawing the planet
     pygame.draw.circle(screen, "green", planet_pos, 30)
-
 
     # calling flip() to display changes on screen
     pygame.display.flip()
