@@ -11,11 +11,17 @@ sun_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
 
 planet_pos = sun_pos + pygame.Vector2(200, 0)
 
-# Assigning the planet a velocity 
-planet_vel = pygame.Vector2(0, -150)
-
 # GM constant in acceleration formula (can change later)
 GM = 4000000
+
+# Grabbing initial distance from planet to sun 
+starting_distance = (sun_pos - planet_pos).length()
+
+# Working out the speed using the formula v = sqrt(GM / r [starting distance])
+speed = (GM / starting_distance) ** 0.5
+
+# Updated planet velocity to use speed instead of a random number
+planet_vel = pygame.Vector2(0, -speed)
 
 while running:
     # Polling for events
