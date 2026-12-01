@@ -1,18 +1,28 @@
 import pygame
+from collections import deque
+
+# Constants
+
+WIDTH = 1280
+HEIGHT = 720
+FPS = 60
+SUN_RADIUS = 60
+PLANET_RADIUS = 15
+TRAIL_LENGTH = 100
+TRAIL_WIDTH = 2
+
 
 # Default setup for Pygame
 pygame.init()
-screen = pygame.display.set_mode((1280, 720))
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 running = True
 
 
-
 # Variables to hold positions for the planets
-sun_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+sun_pos = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
 
 planet_pos = sun_pos + pygame.Vector2(200, 0)
-
 
 
 # GM constant in acceleration formula (can change later)
@@ -27,9 +37,8 @@ speed = (GM / starting_distance) ** 0.5
 # Updated planet velocity to use speed instead of a random number
 planet_vel = pygame.Vector2(0, -speed)
 
-
-trail = []
-
+# Used deque container for trail
+trail = deque(maxlen=TRAIL_LENGTH)
 
 
 while running:
@@ -40,7 +49,7 @@ while running:
             running = False
 
     # Getting time since last frame in seconds
-    dt = clock.tick(60) / 1000
+    dt = clock.tick(FPS) / 1000
 
     # Vector variable that points from the planet to the sun every frame
     direction_to_sun = sun_pos - planet_pos
@@ -60,27 +69,24 @@ while running:
     # Moving the planet
     planet_pos += planet_vel * dt
 
+    # Planet pos appended to list every frame
     trail.append(planet_pos.copy())
-
-    if len(trail) > 300:
-        trail.pop(0)
-
+        
     # background colour
     screen.fill("black")
 
     # drawing the sun
-    pygame.draw.circle(screen, "orange", sun_pos, 60)
+    pygame.draw.circle(screen, "orange", sun_pos, SUN_RADIUS)
 
     # drawing the trailing line behind planet
     if len(trail) >= 2:
-        pygame.draw.lines(screen, "red", False, trail, 1)
+        pygame.draw.lines(screen, "gray40", False, list(trail), TRAIL_WIDTH)
 
     # drawing the planet
-    pygame.draw.circle(screen, "green", planet_pos, 30)
+    pygame.draw.circle(screen, "green", planet_pos, PLANET_RADIUS)
 
     # calling flip() to display changes on screen
     pygame.display.flip()
-
 
     # Checking if the fps is actually 60
     pygame.display.set_caption(f"FPS: {clock.get_fps():.1f}")
