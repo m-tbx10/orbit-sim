@@ -6,10 +6,14 @@ screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 running = True
 
+
+
 # Variables to hold positions for the planets
 sun_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
 
 planet_pos = sun_pos + pygame.Vector2(200, 0)
+
+
 
 # GM constant in acceleration formula (can change later)
 GM = 4000000
@@ -22,6 +26,11 @@ speed = (GM / starting_distance) ** 0.5
 
 # Updated planet velocity to use speed instead of a random number
 planet_vel = pygame.Vector2(0, -speed)
+
+
+trail = []
+
+
 
 while running:
     # Polling for events
@@ -48,14 +57,23 @@ while running:
     # Updating velocity to add acceleration
     planet_vel += acceleration * dt
         
-    # giving planet velocity
+    # Moving the planet
     planet_pos += planet_vel * dt
+
+    trail.append(planet_pos.copy())
+
+    if len(trail) > 300:
+        trail.pop(0)
 
     # background colour
     screen.fill("black")
 
     # drawing the sun
     pygame.draw.circle(screen, "orange", sun_pos, 60)
+
+    # drawing the trailing line behind planet
+    if len(trail) >= 2:
+        pygame.draw.lines(screen, "red", False, trail, 1)
 
     # drawing the planet
     pygame.draw.circle(screen, "green", planet_pos, 30)
