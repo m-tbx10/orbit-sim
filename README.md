@@ -9,8 +9,14 @@ python main.py
 
 ## Progress
 - [x] Stage 1: window + game loop
-- [ ] Stage 2: draw sun and planet
-- [ ] Stage 3: planet moves
-- [ ] Stage 4: gravity
-- [ ] Stage 5: stable circular orbit
-- [ ] Stage 6: trail
+- [x] Stage 2: draw sun and planet
+- [x] Stage 3: planet moves
+- [x] Stage 4: gravity
+- [x] Stage 5: stable circular orbit
+- [x] Stage 6: trail
+
+- Version 2 ->
+
+- [x] Stage 1: Body class refactor
+- [x] Stage 2: Add a second planet
+- [ ] Stage 3: Mutual gravity
