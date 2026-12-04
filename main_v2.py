@@ -45,10 +45,17 @@ clock = pygame.time.Clock()
 sun_pos = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
 
 sun = Body(sun_pos, pygame.Vector2(0, 0), SUN_MASS, SUN_RADIUS, "orange")
-planet_1 = make_planet(200, 15, "green", 20_000)
-planet_2 = make_planet(280, 25, "yellow", 50_000)
+planet_1 = make_planet(150, 15, "green", 2_000)
+planet_2 = make_planet(320, 25, "yellow", 5_000)
 bodies = [sun, planet_1, planet_2]
 
+total_momentum = pygame.Vector2(0, 0)
+
+for body in bodies:
+    if body is sun: continue
+    total_momentum += body.mass * body.vel
+
+sun.vel = -total_momentum / SUN_MASS
 
 # --- Main loop ---
 running = True

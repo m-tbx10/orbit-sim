@@ -19,4 +19,5 @@ python main.py
 
 - [x] Stage 1: Body class refactor
 - [x] Stage 2: Add a second planet
-- [ ] Stage 3: Mutual gravity
+- [x] Stage 3: Mutual gravity
+- [x] Stage 4: n-body gravity
