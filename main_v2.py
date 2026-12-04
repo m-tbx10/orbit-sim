@@ -6,13 +6,11 @@ WIDTH, HEIGHT = 1280, 720
 FPS = 60
 
 SUN_RADIUS = 60
-PLANET_RADIUS = 15
 TRAIL_LENGTH = 100
 TRAIL_WIDTH = 2
 
 G = 1
 SUN_MASS = 4_000_000
-ORBIT_RADIUS = 200
 
 
 class Body:
@@ -29,21 +27,28 @@ class Body:
             pygame.draw.lines(screen, "gray40", False, list(self.trail), TRAIL_WIDTH)
         pygame.draw.circle(screen, self.colour, self.pos, self.radius)
 
+def make_planet(orbit_radius, radius, colour):
+    planet_pos = sun_pos + pygame.Vector2(orbit_radius, 0)
+
+    # Circular orbit speed: v = sqrt(GM / r), at right angles to the sun
+    planet_speed = (G * SUN_MASS / orbit_radius) ** 0.5
+
+    return Body(planet_pos, pygame.Vector2(0, -planet_speed), 1, radius, colour)
 
 # --- Setup ---
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
-sun_pos = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
-planet_pos = sun_pos + pygame.Vector2(ORBIT_RADIUS, 0)
 
-# Circular orbit speed: v = sqrt(GM / r), at right angles to the sun
-speed = (G * SUN_MASS / ORBIT_RADIUS) ** 0.5
+sun_pos = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
 
 sun = Body(sun_pos, pygame.Vector2(0, 0), SUN_MASS, SUN_RADIUS, "orange")
-planet = Body(planet_pos, pygame.Vector2(0, -speed), 1, PLANET_RADIUS, "green")
-bodies = [sun, planet]
+planet_1 = make_planet(200, 15, "green")
+planet_2 = make_planet(320, 25, "yellow")
+bodies = [sun, planet_1, planet_2]
+
+
 
 # --- Main loop ---
 running = True
@@ -56,14 +61,17 @@ while running:
 
     # --- Physics ---
     # Gravity: a = GM / r², pointing at the sun
-    direction = sun.pos - planet.pos
-    distance = direction.length()
-    acceleration = direction.normalize() * (G * sun.mass / distance ** 2)
 
-    # Velocity first, then position
-    planet.vel += acceleration * dt
-    planet.pos += planet.vel * dt
-    planet.trail.append(planet.pos.copy())
+    for body in bodies:
+        if body is sun: 
+            continue
+        direction = sun.pos - body.pos
+        distance = direction.length()
+        acceleration = direction.normalize() * (G * sun.mass / distance ** 2)
+        
+        body.vel += acceleration * dt
+        body.pos += body.vel * dt
+        body.trail.append(body.pos.copy())
 
     # --- Drawing ---
     screen.fill("black")
