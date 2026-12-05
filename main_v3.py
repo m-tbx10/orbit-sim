@@ -5,8 +5,15 @@ FOCAL = 600
 WIDTH = 1280
 HEIGHT = 720
 FPS = 60
+
 GRID_SIZE = 21
 SPACING = 100
+SUN_X = 0
+SUN_Z = 1300
+
+SAG = 80000
+SOFT = 400
+
 
 def project(coordinates):
     x, y, z = coordinates
@@ -24,7 +31,9 @@ for row in range(0, GRID_SIZE):
     grid.append(row_points)
     for col in range(0, GRID_SIZE):
         x = -1000 + col * SPACING
-        row_points.append((x, 200, z))
+        d = ((x - SUN_X)** 2 + (z - SUN_Z)** 2) ** 0.5
+        y = 200 + SAG / (d + SOFT)
+        row_points.append((x, y, z))
 
 # --- Setup ---
 pygame.init()
