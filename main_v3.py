@@ -196,7 +196,7 @@ sun.vel = -total_momentum / SUN_MASS
 # =============================================================================
  
 pygame.init()
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED | pygame.FULLSCREEN)
 clock = pygame.time.Clock()
 running = True
  
@@ -208,6 +208,8 @@ running = True
 while running:
     
     for event in pygame.event.get():
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            running = False
         if event.type == pygame.QUIT:
             running = False
  
