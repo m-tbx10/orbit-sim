@@ -2,7 +2,7 @@
 
 Gravity simulations in Python + pygame, built one small step at a time.
 
-![gravity well](v3.gif)
+![gravity well](v3-new.gif)
 
 I saw a video thumbnail of planets orbiting a sun over a bending 3D grid and wanted to
 build it myself. I didn't want to start with the hard version, so I split it into
