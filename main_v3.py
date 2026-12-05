@@ -42,6 +42,7 @@ class Body:
         self.mass = mass
         self.radius = radius     # size in WORLD units (the screen size depends on distance)
         self.colour = colour
+
         # deque with maxlen = a list that automatically drops its oldest item
         # when full, which is perfect for a trail of fixed length.
         self.trail = deque(maxlen=TRAIL_LENGTH)
@@ -64,7 +65,6 @@ class Body:
         #   height -> the funnel's surface at this spot, minus the lift (up is NEGATIVE y)
         #   pos.y  -> z (distance into the screen)
         centre = project((self.pos.x, surface_y(self.pos.x, self.pos.y) - lift, self.pos.y))
- 
         # Perspective for size too: twice as far away = half as big on screen.
         screen_r = int(self.radius * FOCAL / self.pos.y)
  
@@ -72,6 +72,18 @@ class Body:
         if self is sun:
             # A pale yellow "hot core" makes the sun look bright instead of flat orange.
             pygame.draw.circle(screen, (255, 235, 150), centre, int(screen_r * 0.7))
+        else:
+            # Find which way the sun is, so the light spot faces it
+            sun_centre = project((sun.pos.x, surface_y(sun.pos.x, sun.pos.y) - SUN_RADIUS * SUN_LIFT, sun.pos.y))
+            to_sun = sun_centre - centre
+            if to_sun.length() > 0:
+                to_sun = to_sun.normalize()
+            spot = centre + to_sun * screen_r * 0.3
+
+            # Soft light spot: 3 circles, big and faint -> small and bright
+            pygame.draw.circle(screen, lighten(self.colour, 0.15), spot, int(screen_r * 0.7))
+            pygame.draw.circle(screen, lighten(self.colour, 0.25), spot, int(screen_r * 0.5))
+            pygame.draw.circle(screen, lighten(self.colour, 0.35), spot, int(screen_r * 0.3))
  
  
 # =============================================================================
@@ -122,7 +134,13 @@ def make_glow(radius, colour, layers=20, spread=1.4):
  
 # The glow is built at the sun's ON-SCREEN size (world radius shrunk by distance).
 sun_glow = make_glow(int(SUN_RADIUS * FOCAL / SUN_Z), (255, 150, 30))
- 
+
+def lighten(colour, amount):
+    """Move a colour toward white. amount 0 = no change, 1 = pure white."""
+    r, g, b = colour
+    return (int(r + (255 - r) * amount),
+            int(g + (255 - g) * amount),
+            int(b + (255 - b) * amount))
  
 def project(coordinates):
     """Turn a 3D world point (x, y, z) into a 2D screen point.
