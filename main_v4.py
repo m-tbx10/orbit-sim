@@ -17,6 +17,11 @@ GM = 1_000_000
 TRAIL_LENGTH = 100
 TRAIL_WIDTH = 2
 
+
+ray_pos = pygame.Vector2(0, HEIGHT / 2 - 20)
+ray_vel = pygame.Vector2(C, 0)
+ray_trail = deque(maxlen=TRAIL_LENGTH)
+
 def make_glow(radius, colour, layers=20, spread=1.5):
     """Build the black hole's glow once, as a picture we stamp on every frame.
  
@@ -40,10 +45,9 @@ def make_glow(radius, colour, layers=20, spread=1.5):
 bh_glow = make_glow(int(BH_RADIUS), (255, 150, 30))
 
 
-ray_pos = pygame.Vector2(0, HEIGHT / 2 - 80)
-ray_vel = pygame.Vector2(C, 0)
-ray_trail = deque(maxlen=TRAIL_LENGTH)
 
+
+captured = False
 
 # pygame initialization
 pygame.init()
@@ -63,14 +67,18 @@ while running:
 
     direction_to_bh = BH_POS - ray_pos
     distance = direction_to_bh.length()
-    unit_direction = direction_to_bh.normalize()
 
-    acceleration = unit_direction * (GM / distance ** 2)
+    if distance > BH_RADIUS:
+        unit_direction = direction_to_bh.normalize()
 
-    ray_vel += acceleration * dt
-    ray_vel.scale_to_length(C)
-    ray_pos += ray_vel * dt
-    ray_trail.append(ray_pos.copy())
+        acceleration = unit_direction * (GM / distance ** 2)
+
+        ray_vel += acceleration * dt
+        ray_vel.scale_to_length(C)
+        ray_pos += ray_vel * dt
+        ray_trail.append(ray_pos.copy())
+    else:
+        captured = True
 
     screen.fill("black")
     
