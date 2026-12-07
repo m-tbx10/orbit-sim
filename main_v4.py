@@ -17,10 +17,39 @@ GM = 1_000_000
 TRAIL_LENGTH = 100
 TRAIL_WIDTH = 2
 
+class Ray:
+    def __init__(self, pos):
+        self.pos = pos
+        self.vel = pygame.Vector2(C, 0)
+        self.trail = deque(maxlen=TRAIL_LENGTH)
+        self.captured = False
 
-ray_pos = pygame.Vector2(0, HEIGHT / 2 - 20)
-ray_vel = pygame.Vector2(C, 0)
-ray_trail = deque(maxlen=TRAIL_LENGTH)
+    def update(self, dt):
+
+        direction_to_bh = BH_POS - self.pos
+        distance = direction_to_bh.length()
+        
+        if distance > BH_RADIUS:
+            unit_direction = direction_to_bh.normalize()
+    
+            acceleration = unit_direction * (GM / distance ** 2)
+    
+            self.vel += acceleration * dt
+            self.vel.scale_to_length(C)
+            self.pos += self.vel * dt
+            self.trail.append(self.pos.copy())
+        else:
+            self.captured = True
+
+    def show(self, screen):
+        if len(self.trail) >= 2:
+            if self.captured:
+                pygame.draw.lines(screen, "orange", False, list(self.trail), TRAIL_WIDTH)
+            else:
+                pygame.draw.lines(screen, (120, 190, 255), False, list(self.trail), TRAIL_WIDTH)
+             
+        
+
 
 def make_glow(radius, colour, layers=20, spread=1.5):
     """Build the black hole's glow once, as a picture we stamp on every frame.
@@ -45,9 +74,7 @@ def make_glow(radius, colour, layers=20, spread=1.5):
 bh_glow = make_glow(int(BH_RADIUS), (255, 150, 30))
 
 
-
-
-captured = False
+rays = [Ray(pygame.Vector2(0, 40 + i * 16)) for i in range(40)]
 
 # pygame initialization
 pygame.init()
@@ -65,25 +92,15 @@ while running:
     # Getting time since last frame in seconds
     dt = clock.tick(FPS) / 1000
 
-    direction_to_bh = BH_POS - ray_pos
-    distance = direction_to_bh.length()
-
-    if distance > BH_RADIUS:
-        unit_direction = direction_to_bh.normalize()
-
-        acceleration = unit_direction * (GM / distance ** 2)
-
-        ray_vel += acceleration * dt
-        ray_vel.scale_to_length(C)
-        ray_pos += ray_vel * dt
-        ray_trail.append(ray_pos.copy())
-    else:
-        captured = True
-
-    screen.fill("black")
     
-    if len(ray_trail) >= 2:
-            pygame.draw.lines(screen, "lightyellow", False, list(ray_trail), TRAIL_WIDTH)
+    screen.fill("black")
+
+    for ray in rays:
+        ray.update(dt)
+
+    for ray in rays: 
+        ray.show(screen)
+    
 
     screen.blit(bh_glow, bh_glow.get_rect(center=BH_POS), special_flags=pygame.BLEND_RGB_ADD)
     pygame.draw.circle(screen, "black", BH_POS, BH_RADIUS)
