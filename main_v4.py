@@ -1,4 +1,6 @@
 import pygame
+from collections import deque
+
 
 # Constants
 
@@ -8,6 +10,10 @@ FPS = 60
 
 BH_POS = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
 BH_RADIUS = 25
+
+C = 300
+TRAIL_LENGTH = 100
+TRAIL_WIDTH = 2
 
 def make_glow(radius, colour, layers=20, spread=1.5):
     """Build the black hole's glow once, as a picture we stamp on every frame.
@@ -32,6 +38,9 @@ def make_glow(radius, colour, layers=20, spread=1.5):
 bh_glow = make_glow(int(BH_RADIUS), (255, 150, 30))
 
 
+ray_pos = pygame.Vector2(0, HEIGHT / 2 - 80)
+ray_vel = pygame.Vector2(C, 0)
+ray_trail = deque(maxlen=TRAIL_LENGTH)
 
 
 # pygame initialization
@@ -50,7 +59,13 @@ while running:
     # Getting time since last frame in seconds
     dt = clock.tick(FPS) / 1000
 
+    ray_pos += ray_vel * dt
+    ray_trail.append(ray_pos.copy())
+
     screen.fill("black")
+    
+    if len(ray_trail) >= 2:
+            pygame.draw.lines(screen, "lightyellow", False, list(ray_trail), TRAIL_WIDTH)
 
     screen.blit(bh_glow, bh_glow.get_rect(center=BH_POS), special_flags=pygame.BLEND_RGB_ADD)
     pygame.draw.circle(screen, "black", BH_POS, BH_RADIUS)
