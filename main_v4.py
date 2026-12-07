@@ -10,8 +10,10 @@ FPS = 60
 
 BH_POS = pygame.Vector2(WIDTH / 2, HEIGHT / 2)
 BH_RADIUS = 25
-
 C = 300
+GM = 1_000_000
+
+
 TRAIL_LENGTH = 100
 TRAIL_WIDTH = 2
 
@@ -59,6 +61,14 @@ while running:
     # Getting time since last frame in seconds
     dt = clock.tick(FPS) / 1000
 
+    direction_to_bh = BH_POS - ray_pos
+    distance = direction_to_bh.length()
+    unit_direction = direction_to_bh.normalize()
+
+    acceleration = unit_direction * (GM / distance ** 2)
+
+    ray_vel += acceleration * dt
+    ray_vel.scale_to_length(C)
     ray_pos += ray_vel * dt
     ray_trail.append(ray_pos.copy())
 
