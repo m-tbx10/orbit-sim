@@ -13,22 +13,26 @@ BH_RADIUS = 25
 C = 300
 GM = 1_000_000
 
-
-TRAIL_LENGTH = 100
+TRAIL_LENGTH = 200
 TRAIL_WIDTH = 2
 
 class Ray:
     def __init__(self, pos):
-        self.pos = pos
-        self.vel = pygame.Vector2(C, 0)
+        self.start = pos.copy()
         self.trail = deque(maxlen=TRAIL_LENGTH)
-        self.captured = False
+        self.reset()
 
     def update(self, dt):
 
+        if self.captured:
+            self.capture_timer += dt
+            if self.capture_timer >= 0.5:
+                self.reset()
+            return
+
         direction_to_bh = BH_POS - self.pos
         distance = direction_to_bh.length()
-        
+            
         if distance > BH_RADIUS:
             unit_direction = direction_to_bh.normalize()
     
@@ -41,14 +45,21 @@ class Ray:
         else:
             self.captured = True
 
+        if self.pos.x > WIDTH or self.pos.y > HEIGHT or self.pos.x < 0 or self.pos.y < 0:
+            self.reset()
+
     def show(self, screen):
         if len(self.trail) >= 2:
-            if self.captured:
-                pygame.draw.lines(screen, "orange", False, list(self.trail), TRAIL_WIDTH)
-            else:
-                pygame.draw.lines(screen, (120, 190, 255), False, list(self.trail), TRAIL_WIDTH)
+            color = "orange" if self.captured else (120, 190, 255)
+            pygame.draw.lines(screen, color, False, list(self.trail), TRAIL_WIDTH)
+
+    def reset(self):
+        self.pos = self.start.copy()
+        self.vel = pygame.Vector2(C, 0)
+        self.trail.clear()
+        self.captured = False
+        self.capture_timer = 0.0
              
-        
 
 
 def make_glow(radius, colour, layers=20, spread=1.5):
@@ -72,7 +83,6 @@ def make_glow(radius, colour, layers=20, spread=1.5):
     return glow
 
 bh_glow = make_glow(int(BH_RADIUS), (255, 150, 30))
-
 
 rays = [Ray(pygame.Vector2(0, 40 + i * 16)) for i in range(40)]
 
@@ -111,5 +121,3 @@ while running:
     
     
     pygame.display.set_caption(f"FPS: {clock.get_fps():.1f}")
-
-
